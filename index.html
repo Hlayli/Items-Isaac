@@ -3,7 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <title>The Binding of Isaac — Лучшие предметы</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css" onerror="document.body.classList.add('css-failed')">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap"
+          onerror="console.warn('Failed to load Press Start 2P font; falling back to monospace.')">
 </head>
 <body>
 
@@ -160,6 +164,55 @@
 <footer>
     © Оболонский Илья ИС-209
 </footer>
+
+<script>
+(function () {
+    'use strict';
+
+    var FALLBACK_ALT_CLASS = 'img-error';
+
+    function handleImageError(img) {
+        if (img.dataset.errorHandled) return;
+        img.dataset.errorHandled = 'true';
+        img.classList.add(FALLBACK_ALT_CLASS);
+        var altText = img.alt || 'Image unavailable';
+        img.setAttribute('title', 'Failed to load: ' + (img.src || 'unknown'));
+
+        var fallback = document.createElement('div');
+        fallback.className = 'img-fallback';
+        fallback.textContent = altText;
+        img.parentNode.insertBefore(fallback, img.nextSibling);
+        img.style.display = 'none';
+
+        console.error('[Resource Error] Image failed to load:', img.src);
+    }
+
+    // Handle images that already failed before this script ran
+    var images = document.querySelectorAll('img');
+    for (var i = 0; i < images.length; i++) {
+        if (images[i].complete && images[i].naturalWidth === 0) {
+            handleImageError(images[i]);
+        }
+    }
+
+    // Handle future image errors (e.g. lazy-loaded or dynamically added)
+    document.addEventListener('error', function (e) {
+        if (e.target.tagName === 'IMG') {
+            handleImageError(e.target);
+        } else if (e.target.tagName === 'LINK' && e.target.rel === 'stylesheet') {
+            console.error('[Resource Error] Stylesheet failed to load:', e.target.href);
+        }
+    }, true);
+
+    // Warn if critical stylesheet didn't apply (e.g. network issue)
+    window.addEventListener('load', function () {
+        var header = document.querySelector('header');
+        if (header && getComputedStyle(header).padding === '0px') {
+            console.warn('[Resource Error] Main stylesheet may not have loaded correctly.');
+        }
+    });
+})();
+</script>
 
 </body>
 </html>
